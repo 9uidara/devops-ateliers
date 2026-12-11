@@ -1,0 +1,48 @@
+// Chap5 S2 Q29 - variante : dépôt GitHub + DockerHub, sans credential Jenkins "dockerhub".
+// La connexion DockerHub de l'utilisateur jenkins vient de « docker login » (web) copié dans
+// /var/lib/jenkins/.docker/config.json. Avec un credential "dockerhub", utilisez Jenkinsfile.k8s.
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'
+        maven 'M2_HOME'
+    }
+
+    environment {
+        IMAGE     = '9uidara/timesheet-guidaramohamedhedi-4ssa6'
+        VERSION   = '1.1'
+        NAMESPACE = 'chap5'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                git branch: 'master', url: 'https://github.com/9uidara/timesheet-project.git'
+            }
+        }
+
+        stage('COMPILATION') {
+            steps {
+                sh 'mvn -B clean package -DskipTests'
+            }
+        }
+
+        stage('INSTALLATION') {
+            steps {
+                sh '''
+                    docker build -t $IMAGE:$VERSION .
+                    docker push $IMAGE:$VERSION
+                '''
+            }
+        }
+
+        stage('DEPLOIEMENT') {
+            steps {
+                sh 'kubectl set image deployment/timesheet-dep timesheet=$IMAGE:$VERSION -n $NAMESPACE'
+                sh 'kubectl rollout status deployment/timesheet-dep -n $NAMESPACE --timeout=300s'
+                sh 'kubectl get pods -n $NAMESPACE -o wide'
+            }
+        }
+    }
+}

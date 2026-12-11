@@ -1,0 +1,27 @@
+// Q23 - Job pipeline : Chap4-GitHub-guidaramohamedhedi-4ssa6 (2 stages)
+// Prérequis : Manage Jenkins > Credentials > (global) > Add Credentials
+//   Kind = Username with password, Username = <login GitHub>, Password = <jeton GitHub>, ID = github-token
+// Remplacer 9uidara par votre login GitHub.
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'        // JDK 17 défini dans Manage Jenkins > Tools
+        maven 'M2_HOME'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                git branch: 'master',
+                    url: 'https://github.com/9uidara/timesheet-project.git',
+                    credentialsId: 'github-token'
+            }
+        }
+        stage('COMPILATION') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+    }
+}

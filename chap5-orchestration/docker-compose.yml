@@ -1,0 +1,43 @@
+# Chap5 S1 Q3 - Fichier Docker-compose.yml fourni (ressources du chapitre), adapté :
+#   - image du projet = celle construite à la Q2
+#   - mot de passe mysql choisi (en clair, comme demandé)
+#   - restart: "no" entre guillemets (sinon YAML le lit comme le booléen false -> erreur)
+#   - allowPublicKeyRetrieval/useSSL : connexion du driver mysql 8 au serveur mysql:latest
+#   - healthcheck + depends_on/service_healthy : sinon timesheet démarre avant que mysql soit prêt
+#     ("Communications link failure") et s'arrête (restart "no")
+# Lancement : docker compose up -d      Arrêt : docker compose down
+services:
+    mysqldb:
+        image: mysql:latest
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: devops4ssa6
+            MYSQL_DATABASE: timesheetdb
+        ports:
+            - 3306:3306
+        volumes:
+            - timesheetvol:/var/lib/mysql
+        # attendre que mysql accepte les connexions avant de lancer timesheet
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pdevops4ssa6"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+
+    timesheet:
+        depends_on:
+            mysqldb:
+                condition: service_healthy
+        image: timesheet-guidaramohamedhedi-4ssa6:latest
+        restart: "no"
+        ports:
+            - 8082:8082
+        environment:
+            SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/timesheetdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+            SPRING_DATASOURCE_USERNAME: root
+            SPRING_DATASOURCE_PASSWORD: devops4ssa6
+        stdin_open: true
+        tty: true
+
+volumes:
+    timesheetvol:

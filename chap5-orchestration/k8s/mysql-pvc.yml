@@ -1,0 +1,11 @@
+# Chap5 S2 Q5 - Demande d'espace de stockage permanent de 1Go : mysql-pvc
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

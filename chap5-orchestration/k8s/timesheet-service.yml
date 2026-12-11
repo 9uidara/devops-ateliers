@@ -1,0 +1,13 @@
+# Chap5 S2 Q19 - Service associé à timesheet : timesheet-serv
+# Accès (Q23) : kubectl port-forward service/timesheet-serv 8083:8082 -n chap5
+apiVersion: v1
+kind: Service
+metadata:
+  name: timesheet-serv
+spec:
+  type: ClusterIP
+  selector:
+    app: timesheet
+  ports:
+    - port: 8082
+      targetPort: 8082

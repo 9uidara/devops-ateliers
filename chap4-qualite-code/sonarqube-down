@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Q25 - Arrête le conteneur SonarQube. À copier dans ~ : cp sonarqube-down ~ && chmod +x ~/sonarqube-down
+echo "######## Stopping container sonarqube ########"
+docker stop sonarqube

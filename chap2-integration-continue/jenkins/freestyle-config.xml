@@ -1,0 +1,19 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<project>
+  <description>Chap2 - Job Free Style - Guidara Mohamed Hedi 4SSA6</description>
+  <keepDependencies>false</keepDependencies>
+  <properties/>
+  <scm class="hudson.scm.NullSCM"/>
+  <canRoam>true</canRoam>
+  <disabled>false</disabled>
+  <triggers/>
+  <concurrentBuild>false</concurrentBuild>
+  <builders>
+    <hudson.tasks.BatchFile>
+      <command>echo Free style Job Of Guidara Mohamed Hedi 4SSA6
+mvn -version</command>
+    </hudson.tasks.BatchFile>
+  </builders>
+  <publishers/>
+  <buildWrappers/>
+</project>

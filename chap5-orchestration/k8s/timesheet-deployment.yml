@@ -1,0 +1,29 @@
+# Chap5 S2 Q18 - Déploiement de timesheet : timesheet-dep, 2 répliques
+# Utilise la configuration (timesheet-config) et le secret (timesheet-secret)
+# Remplacer 9uidara par votre login DockerHub (image envoyée à la Q13)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timesheet-dep
+  labels:
+    app: timesheet
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: timesheet
+  template:
+    metadata:
+      labels:
+        app: timesheet
+    spec:
+      containers:
+        - name: timesheet          # nom utilisé par "kubectl set image" dans le Jenkinsfile
+          image: 9uidara/timesheet-guidaramohamedhedi-4ssa6:1.0
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: timesheet-config
+            - secretRef:
+                name: timesheet-secret

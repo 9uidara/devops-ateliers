@@ -1,0 +1,38 @@
+# Chap5 S2 Q7 - Déploiement de mysql : mysql-dep (utilise le volume mysql-pvc)
+# Valeurs reprises du Docker-compose.yml (mot de passe en clair)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-dep
+  labels:
+    app: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  strategy:
+    type: Recreate          # un seul pod à la fois sur le volume ReadWriteOnce
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:latest
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: devops4ssa6
+            - name: MYSQL_DATABASE
+              value: timesheetdb
+          ports:
+            - containerPort: 3306
+              name: mysql
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: mysql-pvc

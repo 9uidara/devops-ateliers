@@ -1,0 +1,23 @@
+// Q16 - Job Pipeline : Chap2-Pipeline-NomPrenom-Classe
+// Coller dans : Pipeline > Definition = "Pipeline script"
+pipeline {
+    agent any
+
+    tools {
+        // Nom donné à l'installation Maven dans "Manage Jenkins > Tools" (Q13)
+        maven 'M2_HOME'
+    }
+
+    stages {
+        stage('Message') {
+            steps {
+                echo 'Free style Job Of Guidara Mohamed Hedi 4SSA6'
+            }
+        }
+        stage('Maven') {
+            steps {
+                sh 'mvn -version'
+            }
+        }
+    }
+}

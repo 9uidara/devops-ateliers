@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Q25 - Démarre le conteneur SonarQube (créé à la Q24). À copier dans ~ : cp sonarqube-up ~ && chmod +x ~/sonarqube-up
+echo "######## Starting container sonarqube ########"
+docker start sonarqube
+echo "Interface : http://localhost:9000  (suivre le démarrage : docker logs -f sonarqube)"

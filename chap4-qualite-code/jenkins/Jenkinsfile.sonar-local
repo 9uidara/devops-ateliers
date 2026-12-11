@@ -1,0 +1,38 @@
+// Q35 (variante sans GitHub) - Job : Chap4-SonarQube-guidaramohamedhedi-4ssa6
+// Identique à Jenkinsfile.sonar, mais le stage GIT clone le dépôt git LOCAL (~/timesheet-project)
+// au lieu de GitHub. Quand votre dépôt GitHub existe, utilisez Jenkinsfile.sonar.
+// Prérequis : credential "sonar-token" (Secret text) = jeton d'analyse globale SonarQube.
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'
+        maven 'M2_HOME'
+    }
+
+    environment {
+        SONAR_HOST = 'http://localhost:9000'
+        REPO       = '/mnt/c/Users/DELL/Desktop/prj 4eme/devops/timesheet-project'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                deleteDir()
+                sh 'git clone --branch master "$REPO" . && git log --oneline -n 3'
+            }
+        }
+        stage('COMPILATION') {
+            steps {
+                sh 'mvn -B clean compile'
+            }
+        }
+        stage('ANALYSIS') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=timesheet -Dsonar.projectName=timesheet -Dsonar.host.url=$SONAR_HOST -Dsonar.token=$SONAR_TOKEN'
+                }
+            }
+        }
+    }
+}

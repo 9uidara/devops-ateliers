@@ -1,0 +1,60 @@
+// Chap5 S2 Q29 - Job pipeline : Chap5-K8s-guidaramohamedhedi-4ssa6
+// 4 stages : GIT, COMPILATION, INSTALLATION, DEPLOIEMENT
+// Prérequis :
+//   - credentials Jenkins : github-token (login + jeton GitHub), dockerhub (login + jeton DockerHub)
+//   - sudo usermod -a -G docker jenkins && sudo systemctl restart jenkins      (droits docker)
+//   - accès de Jenkins à minikube : voir README, section III (copie de ~/.minikube et ~/.kube/config)
+// Remplacer 9uidara et 9uidara.
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'        // JDK 17 défini dans Manage Jenkins > Tools
+        maven 'M2_HOME'
+    }
+
+    environment {
+        IMAGE     = '9uidara/timesheet-guidaramohamedhedi-4ssa6'
+        VERSION   = '1.1'
+        NAMESPACE = 'chap5'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                git branch: 'master',
+                    url: 'https://github.com/9uidara/timesheet-project.git',
+                    credentialsId: 'github-token'
+            }
+        }
+
+        stage('COMPILATION') {
+            steps {
+                // nettoyage + compilation, et création du jar utilisé par le Dockerfile
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('INSTALLATION') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_TOKEN')]) {
+                    sh '''
+                        docker build -t $IMAGE:$VERSION .
+                        echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin
+                        docker push $IMAGE:$VERSION
+                    '''
+                }
+            }
+        }
+
+        stage('DEPLOIEMENT') {
+            steps {
+                sh 'kubectl set image deployment/timesheet-dep timesheet=$IMAGE:$VERSION -n $NAMESPACE'
+                sh 'kubectl rollout status deployment/timesheet-dep -n $NAMESPACE --timeout=300s'
+                sh 'kubectl get pods -n $NAMESPACE -o wide'
+            }
+        }
+    }
+}

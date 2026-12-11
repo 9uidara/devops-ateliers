@@ -1,0 +1,19 @@
+// Q16 - Chap2-Pipeline-GuidaraMohamedHedi-4SSA6 (agent Windows : bat au lieu de sh)
+pipeline {
+    agent any
+    tools {
+        maven 'M2_HOME'
+    }
+    stages {
+        stage('Message') {
+            steps {
+                echo 'Free style Job Of Guidara Mohamed Hedi 4SSA6'
+            }
+        }
+        stage('Maven') {
+            steps {
+                bat 'mvn -version'
+            }
+        }
+    }
+}

@@ -1,0 +1,50 @@
+// Chap5 S2 Q29 (variante sans GitHub/DockerHub) - Job : Chap5-K8s-guidaramohamedhedi-4ssa6
+// GIT : clone du dépôt git local ; INSTALLATION : image chargée dans minikube (minikube image load)
+// au lieu de docker push. Quand vos comptes existent, utilisez Jenkinsfile.k8s.
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'
+        maven 'M2_HOME'
+    }
+
+    environment {
+        IMAGE     = 'docker.io/library/timesheet-guidaramohamedhedi-4ssa6'
+        VERSION   = '1.1'
+        NAMESPACE = 'chap5'
+        REPO      = '/mnt/c/Users/DELL/Desktop/prj 4eme/devops/timesheet-project'
+    }
+
+    stages {
+        stage('GIT') {
+            steps {
+                deleteDir()
+                sh 'git clone --branch master "$REPO" . && git log --oneline -n 3'
+            }
+        }
+
+        stage('COMPILATION') {
+            steps {
+                sh 'mvn -B clean package -DskipTests'
+            }
+        }
+
+        stage('INSTALLATION') {
+            steps {
+                sh '''
+                    docker build -t $IMAGE:$VERSION .
+                    minikube image load $IMAGE:$VERSION
+                '''
+            }
+        }
+
+        stage('DEPLOIEMENT') {
+            steps {
+                sh 'kubectl set image deployment/timesheet-dep timesheet=$IMAGE:$VERSION -n $NAMESPACE'
+                sh 'kubectl rollout status deployment/timesheet-dep -n $NAMESPACE --timeout=300s'
+                sh 'kubectl get pods -n $NAMESPACE -o wide'
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Chap5 S2 Q14 - Configuration de la connexion à mysql : timesheet-config
+# Attention : l'hôte est le NOM DU SERVICE mysql (mysql-serv), pas "mysqldb" comme dans docker compose
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: timesheet-config
+data:
+  SPRING_DATASOURCE_URL: jdbc:mysql://mysql-serv:3306/timesheetdb?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+  SPRING_DATASOURCE_USERNAME: root

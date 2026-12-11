@@ -1,0 +1,21 @@
+// Q4 - Job pipeline : Chap4-Maven-guidaramohamedhedi-4ssa6
+// New Item > Pipeline > Definition = "Pipeline script", coller ce script.
+// 1er lancement (Q5) : ÉCHEC attendu ("there is no POM in this directory"), le workspace est vide.
+// Après copie du projet dans /var/lib/jenkins/workspace/Chap4-Maven-guidaramohamedhedi-4ssa6 + chown (Q6-Q8),
+// le 2e lancement (Q9) se termine par "Finished: SUCCESS".
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JAVA_HOME'        // JDK 17 défini dans Manage Jenkins > Tools
+        maven 'M2_HOME'      // nom défini dans Manage Jenkins > Tools (chap 2, Q13)
+    }
+
+    stages {
+        stage('Maven') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+    }
+}
